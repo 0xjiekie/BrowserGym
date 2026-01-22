@@ -266,15 +266,21 @@ class BrowserEnv(gym.Env, ABC):
             "--disable-features=OverlayScrollbars,ExtendedOverlayScrollbars",  # otherwise the screenshot doesn't see the scrollbars
         ]
         args = [arg for arg in args if arg is not None]  # Remove None values
+        
+        # Allow extra args from pw_chromium_kwargs to be merged
+        extra_args = self.pw_chromium_kwargs.pop("extra_args", [])
+        args.extend(extra_args)
+        
+        # Allow extra ignore_default_args to be merged
+        extra_ignore = self.pw_chromium_kwargs.pop("extra_ignore_default_args", [])
+        ignore_default_args = ["--hide-scrollbars"] + extra_ignore
 
         # create a new browser
         self.browser = pw.chromium.launch(
             headless=self.headless,
             slow_mo=slow_mo,
             args=args,
-            ignore_default_args=[
-                "--hide-scrollbars"
-            ],  # otherwise the screenshot doesn't see the scrollbars
+            ignore_default_args=ignore_default_args,  # otherwise the screenshot doesn't see the scrollbars
             # will raise an Exception if above args are overriden
             **self.pw_chromium_kwargs,
         )
